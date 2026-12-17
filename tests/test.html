@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>SeatPlan checks</title></head>
+<body>
+<h1>Seating checks</h1>
+<pre id="out">running…</pre>
+<script src="../app.js"></script>
+<script>
+var S = window.SeatPlan, lines = [], pass = 0, fail = 0;
+function check(name, ok, detail) {
+  if (ok) { pass++; lines.push('PASS ' + name); }
+  else { fail++; lines.push('FAIL ' + name + (detail ? ' :: ' + detail : '')); }
+}
+function eq(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+/* Names */
+check('trims and drops blank lines',
+  eq(S.parseNames('  Ali \n\n  Mona  \n \nOmar\n'), ['Ali', 'Mona', 'Omar']));
+check('collapses inner spaces',
+  eq(S.parseNames('Ali   Hassan'), ['Ali Hassan']));
+check('empty text gives no names', eq(S.parseNames(''), []));
+check('crlf line endings', eq(S.parseNames('A\r\nB'), ['A', 'B']));
+
+/* Seats */
+check('build pads with empty seats',
+  eq(S.buildSeats(['A', 'B'], 4), ['A', 'B', null, null]));
+check('build cuts extra names',
+  eq(S.buildSeats(['A', 'B', 'C'], 2), ['A', 'B']));
+check('counts only real students', S.countSeats(['A', null, 'B']) === 2);
+
+/* Swap */
+var seats = ['A', 'B', 'C', null];
+check('swap exchanges two seats', eq(S.swap(seats, 0, 2), ['C', 'B', 'A', null]));
+check('swap with an empty seat', eq(S.swap(seats, 1, 3), ['A', null, 'C', 'B']));
+check('swap same index is a no-op', eq(S.swap(seats, 2, 2), seats));
+check('swap out of range is safe', eq(S.swap(seats, 0, 9), seats));
+check('swap does not mutate the input', eq(seats, ['A', 'B', 'C', null]));
+
+/* Shuffle */
+function sorted(a) { return a.slice().filter(function (x) { return !!x; }).sort(); }
+var class4 = ['A', 'B', 'C', 'D', null, 'E'];
+var mixed = S.shuffleSeats(class4, function () { return 0.42; });
+check('shuffle keeps the same students', eq(sorted(mixed), sorted(class4)));
+check('shuffle keeps empty seats empty', eq(mixed.map(function (x) { return !!x; }),
+  class4.map(function (x) { return !!x; })));
+check('shuffle does not mutate the input', eq(class4, ['A', 'B', 'C', 'D', null, 'E']));
+
+/* A seeded shuffle must actually reorder something. */
+var seen = {};
+for (var k = 0; k < 40; k++) {
+  seen[S.shuffleSeats(class4).join('|')] = true;
+}
+check('shuffle produces different orders', Object.keys(seen).length > 3, Object.keys(seen).length + ' orders');
+
+/* Resize */
+check('resize grows with empty seats', eq(S.resize(['A', 'B'], 4), ['A', 'B', null, null]));
+check('resize shrinks', eq(S.resize(['A', 'B', 'C'], 2), ['A', 'B']));
+
+/* Full flow: paste a class, arrange, swap, shuffle, keep the count. */
+var names = S.parseNames('سارة\nمحمد\nعلي\nنور\nهدى\nيوسف\nمريم');
+var layout = S.buildSeats(names, 4 * 5);
+check('20 seats hold 7 students', layout.length === 20 && S.countSeats(layout) === 7);
+var swapped = S.swap(layout, 0, 19);
+check('swapping an empty seat keeps the count', S.countSeats(swapped) === 7);
+var afterShuffle = S.shuffleSeats(swapped);
+check('shuffling keeps every student', eq(sorted(afterShuffle), sorted(names)));
+
+lines.push('');
+lines.push(fail === 0 ? 'ALL ' + pass + ' CHECKS PASSED' : fail + ' OF ' + (pass + fail) + ' CHECKS FAILED');
+document.getElementById('out').textContent = lines.join('\n');
+</script>
+</body>
+</html>

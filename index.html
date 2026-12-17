@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مقاعد">
+<title>مقاعد — SeatPlan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="32" height="32">
+          <rect x="5" y="6" width="14" height="12" rx="3" fill="#f0b429"/>
+          <rect x="22" y="6" width="14" height="12" rx="3" fill="#f0b429" opacity=".55"/>
+          <rect x="5" y="22" width="14" height="12" rx="3" fill="#f0b429" opacity=".55"/>
+          <rect x="22" y="22" width="14" height="12" rx="3" fill="#f0b429"/>
+          <rect x="10" y="38" width="21" height="4" rx="2" fill="#7f8ea3"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong id="appName">مقاعد</strong>
+        <em id="appTag">توزيع مقاعد الفصل</em>
+      </span>
+    </div>
+    <button id="langBtn" class="ghost" type="button" aria-label="Language">EN</button>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2 id="studentsTitle">الطلاب</h2>
+      <span class="count" id="studentCount">0</span>
+    </div>
+    <textarea id="names" rows="4" spellcheck="false" placeholder="اسم في كل سطر"></textarea>
+    <p class="hint" id="namesHint">الصق أسماء الطلاب، اسم واحد في كل سطر.</p>
+  </section>
+
+  <section class="card">
+    <div class="layout-row">
+      <div class="stepper-group">
+        <span id="rowsLabel">صفوف</span>
+        <span class="stepper">
+          <button class="nav" id="rowsMinus" type="button" aria-label="Less rows">−</button>
+          <b id="rowsValue">4</b>
+          <button class="nav" id="rowsPlus" type="button" aria-label="More rows">+</button>
+        </span>
+      </div>
+      <div class="stepper-group">
+        <span id="colsLabel">أعمدة</span>
+        <span class="stepper">
+          <button class="nav" id="colsMinus" type="button" aria-label="Less columns">−</button>
+          <b id="colsValue">5</b>
+          <button class="nav" id="colsPlus" type="button" aria-label="More columns">+</button>
+        </span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="shuffleBtn" class="primary" type="button">خلط المقاعد</button>
+      <button id="printBtn" class="ghost" type="button">طباعة</button>
+      <button id="clearBtn" class="ghost" type="button">مسح</button>
+    </div>
+  </section>
+
+  <section class="card board-card">
+    <p class="board" id="boardLabel">السبورة</p>
+    <div class="grid" id="grid"></div>
+    <p class="hint" id="tapHint">اضغط على مقعدين لتبديل الطالبين.</p>
+  </section>
+
+  <footer class="foot"><span id="byline">إنشاء أحمد سيد</span></footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
